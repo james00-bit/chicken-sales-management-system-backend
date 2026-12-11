@@ -1,0 +1,75 @@
+package com.chicken.salesmanagement.controller;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.chicken.salesmanagement.model.ChickenOrder;
+import com.chicken.salesmanagement.model.OrderStatus;
+import com.chicken.salesmanagement.service.ChickenOrderService;
+
+@RestController
+@RequestMapping("/api/chicken-orders")
+public class ChickenOrderController {
+
+	@Autowired
+	private ChickenOrderService chickenOrderService;
+
+	@PostMapping("/save")
+	public ResponseEntity<String> save(@RequestBody ChickenOrder chickenOrder) {
+		String message = chickenOrderService.save(chickenOrder);
+		return new ResponseEntity<>(message, HttpStatus.CREATED);
+	}
+
+	@GetMapping("/all")
+	public List<ChickenOrder> getAll() {
+		return chickenOrderService.getAll();
+	}
+
+	@GetMapping("/{id}")
+	public ResponseEntity<Object> getById(@PathVariable UUID id) {
+		Optional<ChickenOrder> chickenOrder = chickenOrderService.getById(id);
+		if (chickenOrder.isPresent()) {
+			return new ResponseEntity<>(chickenOrder.get(), HttpStatus.OK);
+		} else {
+			return new ResponseEntity<>("The chicken order with that id does not exist", HttpStatus.NOT_FOUND);
+		}
+	}
+
+	@PutMapping("/update/{id}")
+	public ResponseEntity<String> update(@PathVariable UUID id, @RequestBody ChickenOrder chickenOrder) {
+		String message = chickenOrderService.update(id, chickenOrder);
+		if (message.contains("does not exist")) {
+			return new ResponseEntity<>(message, HttpStatus.NOT_FOUND);
+		} else {
+			return new ResponseEntity<>(message, HttpStatus.OK);
+		}
+	}
+
+	@GetMapping("/by-status")
+	public List<ChickenOrder> getByStatus(@RequestParam OrderStatus status) {
+		return chickenOrderService.getByStatus(status);
+	}
+	@DeleteMapping("/delete/{id}")
+	public ResponseEntity<String> delete(@PathVariable UUID id) {
+		String message = chickenOrderService.delete(id);
+		if (message.contains("does not exist")) {
+			return new ResponseEntity<>(message, HttpStatus.NOT_FOUND);
+		} else {
+			return new ResponseEntity<>(message, HttpStatus.OK);
+		}
+	}
+}
