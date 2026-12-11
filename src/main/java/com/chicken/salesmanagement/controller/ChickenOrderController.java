@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -28,7 +29,7 @@ public class ChickenOrderController {
 	@Autowired
 	private ChickenOrderService chickenOrderService;
 
-		@PostMapping("/save")
+	@PostMapping("/save")
 	public ResponseEntity<String> save(@RequestBody ChickenOrder chickenOrder) {
 		String message = chickenOrderService.save(chickenOrder);
 		if (message.contains("cannot") || message.contains("already")) {
@@ -67,11 +68,26 @@ public class ChickenOrderController {
 	public List<ChickenOrder> getByStatus(@RequestParam OrderStatus status) {
 		return chickenOrderService.getByStatus(status);
 	}
+
+	@PatchMapping("/{id}/status")
+	public ResponseEntity<String> changeStatus(@PathVariable UUID id, @RequestParam OrderStatus status) {
+		String message = chickenOrderService.changeStatus(id, status);
+		if (message.contains("does not exist")) {
+			return new ResponseEntity<>(message, HttpStatus.NOT_FOUND);
+		} else if (message.contains("cannot")) {
+			return new ResponseEntity<>(message, HttpStatus.BAD_REQUEST);
+		} else {
+			return new ResponseEntity<>(message, HttpStatus.OK);
+		}
+	}
+
 	@DeleteMapping("/delete/{id}")
 	public ResponseEntity<String> delete(@PathVariable UUID id) {
 		String message = chickenOrderService.delete(id);
 		if (message.contains("does not exist")) {
 			return new ResponseEntity<>(message, HttpStatus.NOT_FOUND);
+		} else if (message.contains("sale records")) {
+			return new ResponseEntity<>(message, HttpStatus.BAD_REQUEST);
 		} else {
 			return new ResponseEntity<>(message, HttpStatus.OK);
 		}

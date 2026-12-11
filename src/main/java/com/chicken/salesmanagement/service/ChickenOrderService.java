@@ -41,6 +41,24 @@ public class ChickenOrderService {
 		return chickenOrderRepository.findByStatus(status);
 	}
 
+	public String changeStatus(UUID id, OrderStatus newStatus) {
+		Optional<ChickenOrder> found = chickenOrderRepository.findById(id);
+		if (found.isEmpty()) {
+			return "The chicken order with that id does not exist";
+		}
+		ChickenOrder chickenOrder = found.get();
+		OrderStatus current = chickenOrder.getStatus();
+		boolean allowed =
+				(current == OrderStatus.PLACED && (newStatus == OrderStatus.PAID || newStatus == OrderStatus.CANCELLED))
+				|| (current == OrderStatus.PAID && (newStatus == OrderStatus.DELIVERED || newStatus == OrderStatus.CANCELLED));
+		if (!allowed) {
+			return "The status cannot change from " + current + " to " + newStatus;
+		}
+		chickenOrder.setStatus(newStatus);
+		chickenOrderRepository.save(chickenOrder);
+		return "Status changed successfully";
+	}
+
 	public String update(UUID id, ChickenOrder chickenOrder) {
 		if (!chickenOrderRepository.existsById(id)) {
 			return "The chicken order with that id does not exist";
