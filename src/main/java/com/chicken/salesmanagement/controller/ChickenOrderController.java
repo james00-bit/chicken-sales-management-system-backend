@@ -28,10 +28,14 @@ public class ChickenOrderController {
 	@Autowired
 	private ChickenOrderService chickenOrderService;
 
-	@PostMapping("/save")
+		@PostMapping("/save")
 	public ResponseEntity<String> save(@RequestBody ChickenOrder chickenOrder) {
 		String message = chickenOrderService.save(chickenOrder);
-		return new ResponseEntity<>(message, HttpStatus.CREATED);
+		if (message.contains("cannot") || message.contains("already")) {
+			return new ResponseEntity<>(message, HttpStatus.BAD_REQUEST);
+		} else {
+			return new ResponseEntity<>(message, HttpStatus.CREATED);
+		}
 	}
 
 	@GetMapping("/all")

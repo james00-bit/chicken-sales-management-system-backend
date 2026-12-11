@@ -1,15 +1,14 @@
 package com.chicken.salesmanagement.service;
 
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import com.chicken.salesmanagement.model.ChickenOrder;
 import com.chicken.salesmanagement.model.OrderStatus;
 import com.chicken.salesmanagement.repository.ChickenOrderRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 @Service
 public class ChickenOrderService {
@@ -18,6 +17,14 @@ public class ChickenOrderService {
 	private ChickenOrderRepository chickenOrderRepository;
 
 	public String save(ChickenOrder chickenOrder) {
+		if (chickenOrder.getOrderDate() != null && chickenOrder.getOrderDate().isBefore(LocalDate.now())) {
+			return "Chicken order date cannot be in the past";
+		}
+		if (chickenOrder.getSalesAgent() != null && chickenOrderRepository.existsBySalesAgentIdAndOrderDate(
+				chickenOrder.getSalesAgent().getId(), chickenOrder.getOrderDate())) {
+			return "Sales agent already serves an order on that date";
+		}
+		chickenOrder.setStatus(OrderStatus.PLACED);
 		chickenOrderRepository.save(chickenOrder);
 		return "Chicken order saved successfully";
 	}
@@ -33,6 +40,7 @@ public class ChickenOrderService {
 	public List<ChickenOrder> getByStatus(OrderStatus status) {
 		return chickenOrderRepository.findByStatus(status);
 	}
+
 	public String update(UUID id, ChickenOrder chickenOrder) {
 		if (!chickenOrderRepository.existsById(id)) {
 			return "The chicken order with that id does not exist";

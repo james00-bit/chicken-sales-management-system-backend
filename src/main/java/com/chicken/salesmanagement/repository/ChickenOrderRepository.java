@@ -1,5 +1,6 @@
 package com.chicken.salesmanagement.repository;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -11,4 +12,6 @@ import com.chicken.salesmanagement.model.OrderStatus;
 public interface ChickenOrderRepository extends JpaRepository<ChickenOrder, UUID> {
 
 	List<ChickenOrder> findByStatus(OrderStatus status);
+
+	boolean existsBySalesAgentIdAndOrderDate(UUID salesAgentId, LocalDate orderDate);
 }
