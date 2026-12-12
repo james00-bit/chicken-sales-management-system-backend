@@ -3,6 +3,7 @@ package com.chicken.salesmanagement.service;
 import com.chicken.salesmanagement.model.ChickenOrder;
 import com.chicken.salesmanagement.model.OrderStatus;
 import com.chicken.salesmanagement.repository.ChickenOrderRepository;
+import com.chicken.salesmanagement.repository.SaleRecordRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.time.LocalDate;
@@ -15,6 +16,9 @@ public class ChickenOrderService {
 
 	@Autowired
 	private ChickenOrderRepository chickenOrderRepository;
+
+	@Autowired
+	private SaleRecordRepository saleRecordRepository;
 
 	public String save(ChickenOrder chickenOrder) {
 		if (chickenOrder.getOrderDate() != null && chickenOrder.getOrderDate().isBefore(LocalDate.now())) {
@@ -71,6 +75,9 @@ public class ChickenOrderService {
 	public String delete(UUID id) {
 		if (!chickenOrderRepository.existsById(id)) {
 			return "The chicken order with that id does not exist";
+		}
+		if (saleRecordRepository.existsByChickenOrderId(id)) {
+			return "That chicken order has sale records, delete them first";
 		}
 		chickenOrderRepository.deleteById(id);
 		return "Chicken order deleted successfully";
