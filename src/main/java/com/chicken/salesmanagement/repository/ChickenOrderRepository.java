@@ -14,4 +14,8 @@ public interface ChickenOrderRepository extends JpaRepository<ChickenOrder, UUID
 	List<ChickenOrder> findByStatus(OrderStatus status);
 
 	boolean existsBySalesAgentIdAndOrderDate(UUID salesAgentId, LocalDate orderDate);
+
+	List<ChickenOrder> findByOrderDateBetween(LocalDate start, LocalDate end);
+
+	long countByStatus(OrderStatus status);
 }

@@ -7,7 +7,9 @@ import com.chicken.salesmanagement.repository.SaleRecordRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.time.LocalDate;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -39,6 +41,18 @@ public class ChickenOrderService {
 
 	public Optional<ChickenOrder> getById(UUID id) {
 		return chickenOrderRepository.findById(id);
+	}
+
+	public List<ChickenOrder> getBetween(LocalDate start, LocalDate end) {
+		return chickenOrderRepository.findByOrderDateBetween(start, end);
+	}
+
+	public Map<OrderStatus, Long> getStatsByStatus() {
+		Map<OrderStatus, Long> stats = new LinkedHashMap<>();
+		for (OrderStatus s : OrderStatus.values()) {
+			stats.put(s, chickenOrderRepository.countByStatus(s));
+		}
+		return stats;
 	}
 
 	public List<ChickenOrder> getByStatus(OrderStatus status) {

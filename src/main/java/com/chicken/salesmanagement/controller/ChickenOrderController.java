@@ -1,10 +1,13 @@
 package com.chicken.salesmanagement.controller;
 
+import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -62,6 +65,18 @@ public class ChickenOrderController {
 		} else {
 			return new ResponseEntity<>(message, HttpStatus.OK);
 		}
+	}
+
+	@GetMapping("/between")
+	public List<ChickenOrder> getBetween(
+			@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate start,
+			@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate end) {
+		return chickenOrderService.getBetween(start, end);
+	}
+
+	@GetMapping("/stats/by-status")
+	public Map<OrderStatus, Long> getStatsByStatus() {
+		return chickenOrderService.getStatsByStatus();
 	}
 
 	@GetMapping("/by-status")
